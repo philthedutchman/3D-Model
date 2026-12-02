@@ -83,6 +83,8 @@
         <span><div class="name">Floor system</div><div class="desc">Main-floor joists &amp; subfloor</div></span></label>
       <label class="layer"><input type="checkbox" data-layer="LAYER_LOWER" checked>
         <span><div class="name">Lower floor</div><div class="desc">Foundation &amp; lower level</div></span></label>
+      <label class="layer"><input type="checkbox" data-layer="LAYER_DRYWALL" checked>
+        <span><div class="name">Drywall</div><div class="desc">Interior walls &amp; ceilings</div></span></label>
       <label class="layer"><input type="checkbox" data-layer="LAYER_SITE" checked>
         <span><div class="name">Backfill &amp; grade</div><div class="desc">Earth, driveway, retaining walls</div></span></label>
     </div>
@@ -134,14 +136,14 @@ resize();
 const layers = {};
 const layerMats = {};
 const rooms = [];
-const NAMES = { LAYER_ROOF: 'Roof', LAYER_MAIN: 'Main floor', LAYER_FLOORSYS: 'Floor system', LAYER_LOWER: 'Lower floor', LAYER_SITE: 'Backfill & grade' };
+const NAMES = { LAYER_ROOF: 'Roof', LAYER_MAIN: 'Main floor', LAYER_FLOORSYS: 'Floor system', LAYER_LOWER: 'Lower floor', LAYER_SITE: 'Backfill & grade', LAYER_DRYWALL: 'Drywall' };
 const draco = new DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
 const loader = new GLTFLoader().setDRACOLoader(draco);
 
-loader.load('reese_layers.glb?v=53', (gltf) => {
+loader.load('reese_layers.glb?v=54', (gltf) => {
   const model = gltf.scene;
   scene.add(model);
-  for (const name of ['LAYER_ROOF', 'LAYER_MAIN', 'LAYER_FLOORSYS', 'LAYER_LOWER', 'LAYER_SITE']) {
+  for (const name of ['LAYER_ROOF', 'LAYER_MAIN', 'LAYER_FLOORSYS', 'LAYER_LOWER', 'LAYER_SITE', 'LAYER_DRYWALL']) {
     layers[name] = model.getObjectByName(name);
     const cache = new Map();
     layers[name]?.traverse(o => {
@@ -196,9 +198,9 @@ function applyCheckboxes() {
 boxes.forEach(cb => cb.addEventListener('change', applyCheckboxes));
 
 const presets = {
-  all:   { LAYER_ROOF: true,  LAYER_MAIN: true,  LAYER_FLOORSYS: true,  LAYER_LOWER: true, LAYER_SITE: true },
-  main:  { LAYER_ROOF: false, LAYER_MAIN: true,  LAYER_FLOORSYS: true,  LAYER_LOWER: true, LAYER_SITE: false },
-  lower: { LAYER_ROOF: false, LAYER_MAIN: false, LAYER_FLOORSYS: false, LAYER_LOWER: true, LAYER_SITE: false },
+  all:   { LAYER_ROOF: true,  LAYER_MAIN: true,  LAYER_FLOORSYS: true,  LAYER_LOWER: true, LAYER_SITE: true, LAYER_DRYWALL: true },
+  main:  { LAYER_ROOF: false, LAYER_MAIN: true,  LAYER_FLOORSYS: true,  LAYER_LOWER: true, LAYER_SITE: false, LAYER_DRYWALL: false },
+  lower: { LAYER_ROOF: false, LAYER_MAIN: false, LAYER_FLOORSYS: false, LAYER_LOWER: true, LAYER_SITE: false, LAYER_DRYWALL: false },
 };
 document.querySelectorAll('[data-preset]').forEach(btn => btn.addEventListener('click', () => {
   const p = presets[btn.dataset.preset];

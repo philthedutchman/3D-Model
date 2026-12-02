@@ -142,7 +142,7 @@ const NAMES = { LAYER_ROOF: 'Roof', LAYER_MAIN: 'Main floor', LAYER_FLOORSYS: 'F
 const draco = new DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
 const loader = new GLTFLoader().setDRACOLoader(draco);
 
-loader.load('reese_layers.glb?v=56', (gltf) => {
+loader.load('reese_layers.glb?v=57', (gltf) => {
   const model = gltf.scene;
   scene.add(model);
   for (const name of ['LAYER_ROOF', 'LAYER_MAIN', 'LAYER_FLOORSYS', 'LAYER_LOWER', 'LAYER_SITE', 'LAYER_DRYWALL', 'LAYER_CEILING']) {
@@ -195,6 +195,14 @@ function applyCheckboxes() {
     const obj = layers[cb.dataset.layer];
     if (obj) obj.visible = cb.checked;
     cb.closest('.layer').classList.toggle('off', !cb.checked);
+  }
+  // owner 12/2: drywall comes and goes with its floor - main-level pieces follow Main floor, lower-level follow Lower floor
+  const on = n => boxes.find(c => c.dataset.layer === n)?.checked;
+  for (const dl of ['LAYER_DRYWALL', 'LAYER_CEILING']) {
+    for (const ch of layers[dl]?.children ?? []) {
+      const nm = ch.name || '';
+      ch.visible = nm.startsWith('LL') ? on('LAYER_LOWER') : on('LAYER_MAIN');
+    }
   }
 }
 boxes.forEach(cb => cb.addEventListener('change', applyCheckboxes));
